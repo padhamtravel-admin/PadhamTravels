@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import apiClient, { apiGet, apiPost, apiPut, apiDelete } from "@/apiClient";
-import { formatPrice, getTourImageUrl } from "@/lib/utils";
+import { formatPrice, getTourImageUrl, getValidPdfUrl } from "@/lib/utils";
 import ConfirmModal from "@/components/common/ConfirmModal";
 import {
   X,
@@ -16,9 +16,6 @@ import {
   Clock,
   Plus,
 } from "lucide-react";
-
-const SERVER_BASE = (import.meta.env.VITE_API_BASE_URL || "http://localhost:3000").replace(/\/api\/?$/, "");
-const API_BASE = SERVER_BASE;
 
 const parseBulletLines = (text) => {
   if (!text) return [];
@@ -39,6 +36,7 @@ const initialForm = {
   rating: "",
   reviews: "",
   itinerary: "",
+  itineraryPdf: "",
   highlights: "",
   inclusions: "",
   exclusions: "",
@@ -154,9 +152,13 @@ const ManageTours = () => {
       }
 
       if (selectedPdf) {
-        formData.append("itinerary", selectedPdf);
-      } else if (editingId && form.itinerary) {
-        formData.append("itinerary", form.itinerary);
+        formData.append("itineraryPdf", selectedPdf);
+      } else if (editingId) {
+        const existingPdfUrl =
+          getValidPdfUrl(form.itineraryPdf) || getValidPdfUrl(form.itinerary);
+        if (existingPdfUrl) {
+          formData.append("itineraryPdf", existingPdfUrl);
+        }
       }
 
       const path = editingId ? `/tours/${editingId}` : "/tours";
@@ -199,6 +201,7 @@ const ManageTours = () => {
       rating: tour.rating || "",
       reviews: tour.reviews || "",
       itinerary: tour.itinerary || "",
+      itineraryPdf: tour.itineraryPdf || "",
       highlights: Array.isArray(tour.highlights)
         ? tour.highlights.join("\n")
         : tour.highlights || "",
@@ -254,6 +257,9 @@ const ManageTours = () => {
     const destination = (tour.destination || tour.location || '').toLowerCase();
     return title.includes(query) || destination.includes(query);
   });
+
+  const currentFormPdfUrl =
+    getValidPdfUrl(form.itineraryPdf) || getValidPdfUrl(form.itinerary);
 
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto space-y-6">
@@ -470,9 +476,9 @@ const ManageTours = () => {
                       Select PDF
                     </Button>
                     <div className="flex-1 text-center sm:text-left">
-                      {editingId && form.itinerary ? (
+                      {editingId && currentFormPdfUrl ? (
                         <a
-                          href={`${API_BASE}${form.itinerary}`}
+                          href={currentFormPdfUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="text-xs font-semibold text-cyan-600 hover:underline flex items-center justify-center sm:justify-start gap-1"
@@ -720,7 +726,10 @@ const ManageTours = () => {
 
       {/* TOUR GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-        {filteredTours.map((t) => (
+        {filteredTours.map((t) => {
+          const cardPdfUrl =
+            getValidPdfUrl(t.itineraryPdf) || getValidPdfUrl(t.itinerary);
+          return (
           <Card
             key={t.id || t._id}
             className="bg-white overflow-hidden border-slate-200/80 shadow-xs hover:shadow-md transition-shadow group rounded-2xl"
@@ -769,9 +778,9 @@ const ManageTours = () => {
                     )}
                   </div>
 
-                  {t.itinerary && (
+                  {cardPdfUrl && (
                     <a
-                      href={`${API_BASE}${t.itinerary}`}
+                      href={cardPdfUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-xs font-semibold text-cyan-600 bg-cyan-50 px-2.5 py-1 rounded-lg hover:bg-cyan-100 inline-flex items-center gap-1 transition-colors border border-cyan-100"
@@ -803,7 +812,8 @@ const ManageTours = () => {
               </div>
             </div>
           </Card>
-        ))}
+          );
+        })}
       </div>
 
       {!loading && filteredTours.length === 0 && (

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuthUser } from "@/hooks/useAuthUser";
 import { apiGet, apiPost, apiPatch } from "@/apiClient";
-import { formatPrice, getTourImageUrl } from "@/lib/utils";
+import { formatPrice, getTourImageUrl, getValidPdfUrl } from "@/lib/utils";
 import MainNavbar from "@/components/layout/MainNavbar";
 import {
   MapPin,
@@ -27,8 +27,6 @@ import CustomDatePicker from "@/components/common/CustomDatePicker";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL;
 
 const getStatusBadgeClass = (status) => {
   switch (status) {
@@ -350,6 +348,9 @@ export const TourDetailPage = () => {
     }
   };
 
+  const pdfUrl =
+    getValidPdfUrl(tour?.itineraryPdf) || getValidPdfUrl(tour?.itinerary);
+
   return (
     <div className="min-h-screen bg-[#f8fafc] flex flex-col">
       <MainNavbar />
@@ -411,71 +412,69 @@ export const TourDetailPage = () => {
 
               {/* Overview Stats */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-white rounded-2xl shadow-xs border border-slate-100">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="p-2.5 bg-amber-50 text-amber-600 rounded-xl shrink-0">
                     <Star size={20} className="fill-amber-400 text-amber-400" />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs text-slate-400 uppercase font-bold tracking-wider">
                       Rating
                     </div>
-                    <div className="font-bold text-slate-800 text-sm">
+                    <div className="font-bold text-slate-800 text-sm break-words leading-snug">
                       {tour.rating || 4.8} / 5
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-cyan-50 text-cyan-600 rounded-xl">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="p-2.5 bg-cyan-50 text-cyan-600 rounded-xl shrink-0">
                     <Clock size={20} />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs text-slate-400 uppercase font-bold tracking-wider">
                       Duration
                     </div>
-                    <div className="font-bold text-slate-800 text-sm">
+                    <div className="font-bold text-slate-800 text-sm break-words leading-snug">
                       {tour.duration || "N/A"}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl shrink-0">
                     <MapPin size={20} />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs text-slate-400 uppercase font-bold tracking-wider">
                       Location
                     </div>
-                    <div className="font-bold text-slate-800 text-sm truncate">
+                    <div className="font-bold text-slate-800 text-sm break-words leading-snug">
                       {tour.destination}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-cyan-50 text-cyan-600 rounded-xl">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="p-2.5 bg-cyan-50 text-cyan-600 rounded-xl shrink-0">
                     <FileText size={20} />
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs text-slate-400 uppercase font-bold tracking-wider">
                       Itinerary
                     </div>
-                    {tour.itinerary ? (
+                    {pdfUrl ? (
                       <a
-                        href={
-                          tour.itinerary.startsWith("http")
-                            ? tour.itinerary
-                            : `${API_BASE}${tour.itinerary}`
-                        }
+                        href={pdfUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs font-bold text-cyan-600 hover:underline"
+                        className="text-xs font-bold text-cyan-600 hover:underline break-words leading-snug inline-block"
                       >
                         PDF Download
                       </a>
                     ) : (
-                      <span className="text-xs text-slate-500">Available</span>
+                      <span className="text-xs font-medium text-slate-500 leading-snug inline-block">
+                        On Request
+                      </span>
                     )}
                   </div>
                 </div>

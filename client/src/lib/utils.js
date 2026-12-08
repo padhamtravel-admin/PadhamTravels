@@ -28,6 +28,17 @@ export const formatPrice = (price, currency = "INR") => {
   return `${symbol}${numericPrice.toLocaleString("en-US")}`;
 };
 
+const getBackendBaseUrl = () => {
+  const rawApiBase =
+    import.meta.env.VITE_API_URL ||
+    import.meta.env.VITE_API_BASE_URL ||
+    "https://padham-travel-api.onrender.com";
+  return (
+    rawApiBase.replace(/\/api\/?$/, "") ||
+    "https://padham-travel-api.onrender.com"
+  );
+};
+
 export const getImageUrl = (imagePath) => {
   if (
     !imagePath ||
@@ -49,13 +60,28 @@ export const getImageUrl = (imagePath) => {
     return cleanPath;
   }
 
-  const baseUrl = (
-    import.meta.env.VITE_API_URL ||
-    import.meta.env.VITE_API_BASE_URL ||
-    "https://padham-travel-api.onrender.com"
-  ).replace(/\/api\/?$/, "");
+  const baseUrl = getBackendBaseUrl();
 
   return `${baseUrl}${cleanPath.startsWith("/") ? "" : "/"}${cleanPath}`;
+};
+
+export const getValidPdfUrl = (pdfValue) => {
+  if (!pdfValue || typeof pdfValue !== "string") return null;
+  const trimmed = pdfValue.trim();
+
+  // If it is already a valid full URL (e.g., Cloudinary)
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    return trimmed;
+  }
+
+  // Only prepend backend base URL if it is an actual relative file path (starts with /uploads/ or ends with .pdf)
+  if (trimmed.startsWith("/uploads/") || trimmed.toLowerCase().endsWith(".pdf")) {
+    const baseUrl = getBackendBaseUrl();
+    return `${baseUrl}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
+  }
+
+  // Ignore plain description text so it never generates a broken /api... URL
+  return null;
 };
 
 export const getTourImageUrl = (tour) => {

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Star, MapPin, Clock, ArrowRight } from "lucide-react";
-import { formatPrice, getTourImageUrl } from "@/lib/utils";
+import { formatPrice, getTourImageUrl, getValidPdfUrl } from "@/lib/utils";
 import Button from "@/components/common/Button";
 
 export const TourCard = ({ tour, idx = 0 }) => {
@@ -11,6 +11,8 @@ export const TourCard = ({ tour, idx = 0 }) => {
   const navigate = useNavigate();
   const whatsappPhone = import.meta.env.VITE_WHATSAPP_NUMBER || "919944229209";
   const imageUrl = getTourImageUrl(tour);
+  const pdfUrl =
+    getValidPdfUrl(tour?.itineraryPdf) || getValidPdfUrl(tour?.itinerary);
 
   return (
     <Card
@@ -114,16 +116,13 @@ export const TourCard = ({ tour, idx = 0 }) => {
             </div>
 
             <div className="flex items-center gap-2">
-              {tour.itinerary && (
+              {pdfUrl && (
                 <Button
                   variant="secondary"
                   size="sm"
                   onClick={(e) => {
                     e.stopPropagation();
-                    const pdfUrl = tour.itinerary.startsWith("http")
-                      ? tour.itinerary
-                      : `${getTourImageUrl({ image: tour.itinerary })}`;
-                    window.open(pdfUrl, "_blank");
+                    window.open(pdfUrl, "_blank", "noopener,noreferrer");
                   }}
                   className="cursor-pointer"
                   title="View PDF Itinerary"

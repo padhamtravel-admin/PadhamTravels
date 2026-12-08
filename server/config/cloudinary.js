@@ -13,14 +13,11 @@ cloudinary.config({
 
 const storage = new CloudinaryStorage({
   cloudinary: cloudinary,
-  params: async (req, file) => {
-    const isPdf = file.mimetype === "application/pdf" || file.originalname.endsWith(".pdf");
-    return {
-      folder: "padham_tours",
-      allowed_formats: ["jpg", "png", "jpeg", "webp", "pdf"],
-      resource_type: isPdf ? "raw" : "image",
-    };
-  },
+  params: async () => ({
+    folder: "padham_tours",
+    resource_type: "auto",
+    allowed_formats: ["jpg", "png", "jpeg", "webp", "pdf"],
+  }),
 });
 
 const upload = multer({

@@ -20,6 +20,7 @@ const tourSchema = new mongoose.Schema(
     reviews: { type: Number, default: 0 },
 
     itinerary: { type: String, required: false },
+    itineraryPdf: { type: String, required: false },
     highlights: { type: [String], default: [] },
     inclusions: { type: [String], default: [] },
     exclusions: { type: [String], default: [] },
